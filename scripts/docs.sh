@@ -60,6 +60,12 @@ fi
 
 echo "=== Generating Documentation ==="
 
+# Preserve existing output if there is no way to regenerate it.
+if ! command -v pdoc &> /dev/null && ! command -v mkdocs &> /dev/null; then
+    echo "✗ Neither pdoc nor mkdocs found, cannot generate documentation" >&2
+    exit 1
+fi
+
 # Clean previous docs
 if [ -d "docs/api" ]; then
     rm -rf docs/api
@@ -73,11 +79,7 @@ if command -v pdoc &> /dev/null; then
     pdoc start_green_stay_green -o docs/api || { echo "✗ Documentation generation failed" >&2; exit 1; }
 else
     echo "Warning: pdoc not installed, trying mkdocs..." >&2
-    if command -v mkdocs &> /dev/null; then
-        mkdocs build || { echo "✗ Documentation generation failed" >&2; exit 1; }
-    else
-        echo "Warning: Neither pdoc nor mkdocs found, skipping documentation generation" >&2
-    fi
+    mkdocs build || { echo "✗ Documentation generation failed" >&2; exit 1; }
 fi
 
 if $SERVE; then
