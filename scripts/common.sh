@@ -75,11 +75,11 @@ ensure_venv() {
     # Install project and dev dependencies
     if [ "${VERBOSE:-false}" = "true" ]; then
         echo "Installing project and dependencies..."
-        pip install -q --upgrade pip
-        pip install -e . -r requirements-dev.txt
+        pip install -q --upgrade pip || { echo "Error: Failed to upgrade pip" >&2; return 1; }
+        pip install -e . -r requirements-dev.txt || { echo "Error: Failed to install dependencies" >&2; return 1; }
     else
-        pip install -q --upgrade pip >/dev/null 2>&1
-        pip install -q -e . -r requirements-dev.txt >/dev/null 2>&1
+        pip install -q --upgrade pip >/dev/null 2>&1 || { echo "Error: Failed to upgrade pip" >&2; return 1; }
+        pip install -q -e . -r requirements-dev.txt >/dev/null 2>&1 || { echo "Error: Failed to install dependencies" >&2; return 1; }
     fi
 
     if [ "${VERBOSE:-false}" = "true" ]; then
