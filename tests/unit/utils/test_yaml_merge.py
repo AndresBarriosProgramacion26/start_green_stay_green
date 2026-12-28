@@ -167,6 +167,18 @@ class TestEdgeCases:
 class TestLocalHooks:
     """``repo: local`` names no source, so its hooks are matched one by one."""
 
+    @pytest.mark.parametrize(
+        "block", [{"repo": "local"}, {"repo": "local", "hooks": None}]
+    )
+    def test_hookless_block_adds_nothing(self, block: dict[str, object]) -> None:
+        """A generated local block without hooks leaves existing gates intact."""
+        existing = _local(("lint", "./scripts/lint.sh"))
+        generated = yaml.safe_dump({"repos": [block]})
+
+        merged = merge_precommit_configs(existing, generated)[0]
+
+        assert yaml.safe_load(merged) == yaml.safe_load(existing)
+
     def test_second_language_adds_its_own_hooks(self) -> None:
         """Both languages' gates survive the merge (#570)."""
         existing = _local(("lint", "./scripts/python/lint.sh"))

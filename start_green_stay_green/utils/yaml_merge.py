@@ -156,7 +156,9 @@ def _new_local_hooks(
     Returns:
         The block with its new hooks, or ``None`` when it has none.
     """
-    hooks = [hook for hook in repo["hooks"] if _hook_key(hook) not in known_hooks]
+    hooks = [
+        hook for hook in (repo.get("hooks") or []) if _hook_key(hook) not in known_hooks
+    ]
     return repo | {"hooks": hooks} if hooks else None
 
 
